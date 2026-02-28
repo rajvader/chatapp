@@ -14,10 +14,16 @@ router.get('/', limiter, async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', limiter, async (req, res) => {
   try {
     const { name } = req.body;
-    const room = new Room({ name });
+    if (!name || typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'Room name is required' });
+    }
+    if (name.trim().length > 50) {
+      return res.status(400).json({ error: 'Room name must be 50 characters or fewer' });
+    }
+    const room = new Room({ name: name.trim() });
     await room.save();
     res.status(201).json(room);
   } catch (err) {

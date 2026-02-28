@@ -53,7 +53,7 @@ function Chat({ username, room, onLeave }) {
       <div className="messages-list">
         {messages.map((msg, idx) => (
           <div
-            key={idx}
+            key={msg._id || idx}
             className={`message ${msg.username === username ? 'own' : 'other'}`}
           >
             <span className="msg-sender">{msg.username}</span>

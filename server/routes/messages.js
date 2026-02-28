@@ -16,10 +16,25 @@ router.get('/:room', limiter, async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', limiter, async (req, res) => {
   try {
     const { username, room, content } = req.body;
-    const message = new Message({ username, room, content });
+    if (!username || typeof username !== 'string' || !username.trim()) {
+      return res.status(400).json({ error: 'Username is required' });
+    }
+    if (!room || typeof room !== 'string' || !room.trim()) {
+      return res.status(400).json({ error: 'Room is required' });
+    }
+    if (!content || typeof content !== 'string' || !content.trim()) {
+      return res.status(400).json({ error: 'Content is required' });
+    }
+    if (username.trim().length > 50) {
+      return res.status(400).json({ error: 'Username must be 50 characters or fewer' });
+    }
+    if (content.trim().length > 1000) {
+      return res.status(400).json({ error: 'Message must be 1000 characters or fewer' });
+    }
+    const message = new Message({ username: username.trim(), room: room.trim(), content: content.trim() });
     await message.save();
     res.status(201).json(message);
   } catch (err) {
